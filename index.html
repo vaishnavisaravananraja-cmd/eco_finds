@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoFinds - Sustainable Second-Hand Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        secondary: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .btn-primary {
+            @apply bg-primary-600 hover:bg-primary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+        }
+        .btn-secondary {
+            @apply bg-secondary-200 hover:bg-secondary-300 text-secondary-800 font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+        }
+        .input-field {
+            @apply w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+        }
+        .card {
+            @apply bg-white rounded-lg shadow-md border border-secondary-200 p-4;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-primary-50 to-secondary-50">
+    <div id="app">
+        <!-- Login/Signup Screen -->
+        <div id="login-screen" class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-md w-full space-y-8">
+                <div class="text-center">
+                    <div class="mx-auto h-16 w-16 bg-primary-600 rounded-full flex items-center justify-center">
+                        <span class="text-2xl font-bold text-white">🌱</span>
+                    </div>
+                    <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+                        Welcome to EcoFinds
+                    </h2>
+                    <p class="mt-2 text-sm text-gray-600">
+                        Sustainable Second-Hand Marketplace
+                    </p>
+                </div>
+                
+                <div class="mt-8 space-y-6">
+                    <form id="auth-form" class="space-y-6">
+                        <div id="username-field" class="hidden">
+                            <label for="username" class="block text-sm font-medium text-gray-700">
+                                Username
+                            </label>
+                            <input
+                                id="username"
+                                name="username"
+                                type="text"
+                                class="input-field mt-1"
+                                placeholder="Enter your username"
+                            />
+                        </div>
+                        
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700">
+                                Email address
+                            </label>
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                required
+                                class="input-field mt-1"
+                                placeholder="Enter your email"
+                            />
+                        </div>
+
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-700">
+                                Password
+                            </label>
+                            <input
+                                id="password"
+                                name="password"
+                                type="password"
+                                required
+                                class="input-field mt-1"
+                                placeholder="Enter your password"
+                            />
+                        </div>
+
+                        <div id="error-message" class="text-red-600 text-sm text-center hidden"></div>
+
+                        <div>
+                            <button
+                                type="submit"
+                                class="btn-primary w-full"
+                            >
+                                <span id="submit-text">Sign In</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center">
+                        <button
+                            id="toggle-auth"
+                            class="text-primary-600 hover:text-primary-500 text-sm font-medium"
+                        >
+                            Don't have an account? Sign up
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboard-screen" class="min-h-screen bg-gray-50 hidden">
+            <!-- Navigation -->
+            <nav class="bg-white shadow-lg">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between h-16">
+                        <div class="flex items-center">
+                            <div class="flex items-center space-x-2">
+                                <div class="h-8 w-8 bg-primary-600 rounded-full flex items-center justify-center">
+                                    <span class="text-white font-bold text-sm">🌱</span>
+                                </div>
+                                <span class="text-xl font-bold text-gray-900">EcoFinds</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <button id="add-product-btn" class="btn-primary">Add Product</button>
+                            <button id="my-listings-btn" class="btn-secondary">My Listings</button>
+                            <button id="cart-btn" class="btn-secondary">Cart</button>
+                            <button id="profile-btn" class="btn-secondary">Profile</button>
+                            <button id="logout-btn" class="text-gray-700 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+                <div class="px-4 py-6 sm:px-0">
+                    <div class="mb-6">
+                        <h1 class="text-3xl font-bold text-gray-900">Welcome back, <span id="user-name">User</span>!</h1>
+                        <p class="mt-2 text-gray-600">Discover sustainable second-hand items</p>
+                    </div>
+
+                    <!-- Search and Filter -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6">
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <div class="flex-1 relative">
+                                <input
+                                    type="text"
+                                    id="search-input"
+                                    placeholder="Search products..."
+                                    class="input-field pl-10"
+                                />
+                            </div>
+                            <select id="category-filter" class="input-field">
+                                <option value="">All Categories</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="Books">Books</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Home & Garden">Home & Garden</option>
+                                <option value="Toys">Toys</option>
+                                <option value="Beauty">Beauty</option>
+                                <option value="Automotive">Automotive</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Products Grid -->
+                    <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        <!-- Products will be dynamically added here -->
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Add Product Screen -->
+        <div id="add-product-screen" class="min-h-screen bg-gray-50 hidden">
+            <nav class="bg-white shadow-lg">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between h-16">
+                        <div class="flex items-center">
+                            <button id="back-to-dashboard" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">← Back</button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="max-w-2xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h1 class="text-2xl font-bold text-gray-900 mb-6">Add New Product</h1>
+                    
+                    <form id="add-product-form" class="space-y-6">
+                        <div>
+                            <label for="product-title" class="block text-sm font-medium text-gray-700 mb-2">
+                                Product Title *
+                            </label>
+                            <input
+                                type="text"
+                                id="product-title"
+                                required
+                                class="input-field"
+                                placeholder="Enter product title"
+                            />
+                        </div>
+
+                        <div>
+                            <label for="product-category" class="block text-sm font-medium text-gray-700 mb-2">
+                                Category *
+                            </label>
+                            <select id="product-category" required class="input-field">
+                                <option value="">Select a category</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="Books">Books</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Home & Garden">Home & Garden</option>
+                                <option value="Toys">Toys</option>
+                                <option value="Beauty">Beauty</option>
+                                <option value="Automotive">Automotive</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="product-description" class="block text-sm font-medium text-gray-700 mb-2">
+                                Description *
+                            </label>
+                            <textarea
+                                id="product-description"
+                                required
+                                rows="4"
+                                class="input-field resize-none"
+                                placeholder="Describe your product..."
+                            ></textarea>
+                        </div>
+
+                        <div>
+                            <label for="product-price" class="block text-sm font-medium text-gray-700 mb-2">
+                                Price ($) *
+                            </label>
+                            <input
+                                type="number"
+                                id="product-price"
+                                required
+                                min="0"
+                                step="0.01"
+                                class="input-field"
+                                placeholder="0.00"
+                            />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Product Image
+                            </label>
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                                <div class="text-gray-400 text-4xl mb-2">📷</div>
+                                <p class="text-gray-500">Image placeholder</p>
+                                <p class="text-sm text-gray-400 mt-1">Image upload functionality would be added here</p>
+                            </div>
+                        </div>
+
+                        <div class="flex space-x-4">
+                            <button type="button" id="cancel-add-product" class="btn-secondary flex-1">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn-primary flex-1">
+                                Submit Listing
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let products = [];
+        let cart = [];
+        let isLoginMode = true;
+
+        // Sample data
+        const sampleProducts = [
+            {
+                id: 1,
+                title: "Vintage Wooden Chair",
+                description: "Beautiful vintage wooden chair in excellent condition. Perfect for dining room or office.",
+                category: "Furniture",
+                price: 45.00,
+                sellerId: "demo"
+            },
+            {
+                id: 2,
+                title: "iPhone 12 Case",
+                description: "Protective case for iPhone 12, barely used. Clear design shows phone color.",
+                category: "Electronics",
+                price: 15.00,
+                sellerId: "demo"
+            },
+            {
+                id: 3,
+                title: "Designer Handbag",
+                description: "Gently used designer handbag. Great condition, perfect for everyday use.",
+                category: "Clothing",
+                price: 85.00,
+                sellerId: "demo"
+            }
+        ];
+
+        // Initialize app
+        function initApp() {
+            products = [...sampleProducts];
+            setupEventListeners();
+            // Don't load products initially since we're on login screen
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Auth form
+            document.getElementById('auth-form').addEventListener('submit', handleAuth);
+            document.getElementById('toggle-auth').addEventListener('click', toggleAuthMode);
+            
+            // Navigation
+            document.getElementById('add-product-btn').addEventListener('click', showAddProduct);
+            document.getElementById('my-listings-btn').addEventListener('click', showMyListings);
+            document.getElementById('cart-btn').addEventListener('click', showCart);
+            document.getElementById('profile-btn').addEventListener('click', showProfile);
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            
+            // Add product form
+            document.getElementById('add-product-form').addEventListener('submit', handleAddProduct);
+            document.getElementById('cancel-add-product').addEventListener('click', showDashboard);
+            document.getElementById('back-to-dashboard').addEventListener('click', showDashboard);
+            
+            // Search and filter
+            document.getElementById('search-input').addEventListener('input', filterProducts);
+            document.getElementById('category-filter').addEventListener('change', filterProducts);
+        }
+
+        // Authentication
+        function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const username = document.getElementById('username').value;
+
+            if (isLoginMode) {
+                // Simple login (demo)
+                if (email && password) {
+                    currentUser = { id: 'demo', email, username: username || 'User' };
+                    showDashboard();
+                } else {
+                    showError('Please fill in all fields');
+                }
+            } else {
+                // Simple registration (demo)
+                if (email && password && username) {
+                    currentUser = { id: 'demo', email, username };
+                    showDashboard();
+                } else {
+                    showError('Please fill in all fields');
+                }
+            }
+        }
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            const usernameField = document.getElementById('username-field');
+            const submitText = document.getElementById('submit-text');
+            const toggleText = document.getElementById('toggle-auth');
+
+            if (isLoginMode) {
+                usernameField.classList.add('hidden');
+                submitText.textContent = 'Sign In';
+                toggleText.textContent = "Don't have an account? Sign up";
+            } else {
+                usernameField.classList.remove('hidden');
+                submitText.textContent = 'Sign Up';
+                toggleText.textContent = "Already have an account? Sign in";
+            }
+            clearError();
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function clearError() {
+            document.getElementById('error-message').classList.add('hidden');
+        }
+
+        // Navigation
+        function showDashboard() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            document.getElementById('add-product-screen').classList.add('hidden');
+            document.getElementById('user-name').textContent = currentUser.username;
+            loadProducts();
+        }
+
+        function showAddProduct() {
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('add-product-screen').classList.remove('hidden');
+        }
+
+        function showMyListings() {
+            alert('My Listings feature - would show user\'s products');
+        }
+
+        function showCart() {
+            alert('Cart feature - would show shopping cart');
+        }
+
+        function showProfile() {
+            alert('Profile feature - would show user profile');
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('add-product-screen').classList.add('hidden');
+        }
+
+        // Product management
+        function loadProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            if (products.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-gray-400 text-6xl mb-4">📦</div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No products found</h3>
+                        <p class="text-gray-500">Be the first to list a product!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            products.forEach(product => {
+                const productCard = createProductCard(product);
+                grid.appendChild(productCard);
+            });
+        }
+
+        function createProductCard(product) {
+            const div = document.createElement('div');
+            div.className = 'card hover:shadow-lg transition-shadow duration-200';
+            div.innerHTML = `
+                <div class="aspect-square bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
+                    <div class="text-gray-400 text-4xl">📷</div>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="font-semibold text-gray-900">${product.title}</h3>
+                    <p class="text-sm text-gray-600">${product.description}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-lg font-bold text-primary-600">$${product.price}</span>
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+                            ${product.category}
+                        </span>
+                    </div>
+                    <div class="flex space-x-2 pt-2">
+                        <button class="flex-1 btn-secondary" onclick="viewProduct(${product.id})">
+                            View
+                        </button>
+                        <button class="flex-1 btn-primary" onclick="addToCart(${product.id})">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+
+        function filterProducts() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const category = document.getElementById('category-filter').value;
+            
+            const filtered = products.filter(product => {
+                const matchesSearch = product.title.toLowerCase().includes(searchTerm) || 
+                                    product.description.toLowerCase().includes(searchTerm);
+                const matchesCategory = !category || product.category === category;
+                return matchesSearch && matchesCategory;
+            });
+
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-gray-400 text-6xl mb-4">🔍</div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No products found</h3>
+                        <p class="text-gray-500">Try adjusting your search criteria</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(product => {
+                const productCard = createProductCard(product);
+                grid.appendChild(productCard);
+            });
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const title = document.getElementById('product-title').value;
+            const category = document.getElementById('product-category').value;
+            const description = document.getElementById('product-description').value;
+            const price = parseFloat(document.getElementById('product-price').value);
+
+            if (title && category && description && price > 0) {
+                const newProduct = {
+                    id: Date.now(),
+                    title,
+                    category,
+                    description,
+                    price,
+                    sellerId: currentUser.id
+                };
+                products.push(newProduct);
+                showDashboard();
+                alert('Product added successfully!');
+            } else {
+                alert('Please fill in all fields correctly');
+            }
+        }
+
+        function viewProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                alert(`Product Details:\n\nTitle: ${product.title}\nCategory: ${product.category}\nPrice: $${product.price}\nDescription: ${product.description}`);
+            }
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                cart.push(product);
+                alert(`${product.title} added to cart!`);
+            }
+        }
+
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
